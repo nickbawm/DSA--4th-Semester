@@ -3,40 +3,54 @@
 
 struct Node {
     int data;
-    struct Node *next;
+    struct Node *l, *r;
 };
 
-struct Node *head = NULL;
-
-void insert(int val) {
-    struct Node *n = malloc(sizeof(struct Node));
-    n->data = val;
-    n->next = head;
-    head = n;
+struct Node* newNode(int v) {
+    struct Node* n = malloc(sizeof(struct Node));
+    n->data = v; n->l = n->r = NULL;
+    return n;
 }
 
-void del(int val) {
-    struct Node *t = head, *p = NULL;
-    while (t && t->data != val) { p = t; t = t->next; }
-    if (!t) { printf("Not found\n"); return; }
-    if (!p) head = t->next; else p->next = t->next;
-    free(t);
-    printf("Deleted %d\n", val);
+struct Node* ins(struct Node* r, int v) {
+    if (!r) return newNode(v);
+    if (v < r->data) r->l = ins(r->l, v);
+    else if (v > r->data) r->r = ins(r->r, v);
+    return r;
 }
 
-void show() {
-    for (struct Node *t = head; t; t = t->next) printf("%d -> ", t->data);
-    printf("NULL\n");
+struct Node* minNode(struct Node* r) {
+    while (r && r->l) r = r->l;
+    return r;
+}
+
+struct Node* del(struct Node* r, int v) {
+    if (!r) return r;
+    if (v < r->data) r->l = del(r->l, v);
+    else if (v > r->data) r->r = del(r->r, v);
+    else {
+        if (!r->l) { struct Node* t = r->r; free(r); return t; }
+        if (!r->r) { struct Node* t = r->l; free(r); return t; }
+        struct Node* t = minNode(r->r);
+        r->data = t->data;
+        r->r = del(r->r, t->data);
+    }
+    return r;
+}
+
+void inorder(struct Node* r) {
+    if (r) { inorder(r->l); printf("%d ", r->data); inorder(r->r); }
 }
 
 int main() {
+    struct Node* root = NULL;
     int c, x;
     do {
-        printf("\n1.Insert 2.Delete 3.Show 4.Exit: ");
+        printf("\n1.Insert 2.Delete 3.Inorder 4.Exit: ");
         scanf("%d", &c);
-        if (c == 1) { scanf("%d", &x); insert(x); }
-        else if (c == 2) { scanf("%d", &x); del(x); }
-        else if (c == 3) show();
+        if (c == 1) { scanf("%d", &x); root = ins(root, x); }
+        else if (c == 2) { scanf("%d", &x); root = del(root, x); }
+        else if (c == 3) { inorder(root); printf("\n"); }
     } while (c != 4);
     return 0;
 }
