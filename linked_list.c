@@ -1,42 +1,42 @@
 #include <stdio.h>
+#include <stdlib.h>
+
+struct Node {
+    int data;
+    struct Node *next;
+};
+
+struct Node *head = NULL;
+
+void insert(int val) {
+    struct Node *n = malloc(sizeof(struct Node));
+    n->data = val;
+    n->next = head;
+    head = n;
+}
+
+void del(int val) {
+    struct Node *t = head, *p = NULL;
+    while (t && t->data != val) { p = t; t = t->next; }
+    if (!t) { printf("Not found\n"); return; }
+    if (!p) head = t->next; else p->next = t->next;
+    free(t);
+    printf("Deleted %d\n", val);
+}
+
+void show() {
+    for (struct Node *t = head; t; t = t->next) printf("%d -> ", t->data);
+    printf("NULL\n");
+}
 
 int main() {
-    int n, i, key, found = 0;
-
-    printf("Enter number of elements: ");
-    scanf("%d", &n);
-
-    int arr[n];
-    printf("Enter %d elements:\n", n);
-    for (i = 0; i < n; i++) {
-        scanf("%d", &arr[i]);
-    }
-
-    printf("Enter element to search: ");
-    scanf("%d", &key);
-
-    for (i = 0; i < n; i++) {
-        if (arr[i] == key) {
-            printf("Element %d found at position %d (Index %d).\n", key, i + 1, i);
-            found = 1;
-            break;
-        }
-    }
-
-    if (!found) {
-        printf("Element %d not found in the array.\n", key);
-    }
-
-    int max = arr[0], min = arr[0];
-    for (i = 1; i < n; i++) {
-        if (arr[i] > max)
-            max = arr[i];
-        if (arr[i] < min)
-            min = arr[i];
-    }
-
-    printf("Maximum element is: %d\n", max);
-    printf("Minimum element is: %d\n", min);
-
+    int c, x;
+    do {
+        printf("\n1.Insert 2.Delete 3.Show 4.Exit: ");
+        scanf("%d", &c);
+        if (c == 1) { scanf("%d", &x); insert(x); }
+        else if (c == 2) { scanf("%d", &x); del(x); }
+        else if (c == 3) show();
+    } while (c != 4);
     return 0;
 }
